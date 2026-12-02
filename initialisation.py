@@ -1,14 +1,28 @@
-import random as rand
 import numpy as np
+import random
 import math
 import settings
 
-"""Création de ville : Créer un nombre de villes placés par coordonnées x, y"""
-def create_cities() :
-    settings.coordinates = {}
-    for i in range(settings.NUMBER_OF_CITIES):
-        settings.coordinates[i] = (rand.randint(0, 50), rand.randint(0, 50))
-    return settings.coordinates
+
+"""Création de ville par graine aléatoire : Créer un nombre de villes placés par coordonnées x, y"""
+def create_cities_random(n, min_value, max_value, seed) :
+    rng = np.random.default_rng(seed)
+    return rng.uniform(min_value, max_value + 1, size=(n, 2))
+
+"""Création de ville en forme de cercle : Créer un nombre de villes placés en cercle par de coordonnées x, y"""
+def create_cities_circle(n, radius) :
+    cx, cy = radius + 1.0, radius + 1.0
+    cities = []
+
+    for i in range(n):
+        angle = 2 * math.pi * i / n
+        x = cx + radius * math.cos(angle)
+        y = cy + radius * math.sin(angle)
+        cities.append((round(x, 6), round(y, 6)))
+
+    random.shuffle(cities)
+
+    return np.array(cities)
 
 """Calcul des routes: Calcul la distance entre chaque villes et les stocks une matrice"""
 def calculate_routes() :
@@ -23,10 +37,9 @@ def calculate_routes() :
 
 """Création de la génération zero : Créer une nouvelle génération totalement aléatoire"""
 def create_generation_zero() :
-    gen = {0 : []}
-    cities = list(range(settings.NUMBER_OF_CITIES))
+    rng = np.random.default_rng(settings.SEED)
+    gen = np.empty((settings.GENERATION_SIZE, settings.NUMBER_OF_CITIES), dtype=np.int32)
 
     for i in range(settings.GENERATION_SIZE):
-        child = rand.sample(cities, len(cities))
-        gen[0].append(child)
+        gen[i] = rng.permutation(settings.NUMBER_OF_CITIES)
     return gen
